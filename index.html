@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A little something for you</title>
+  <style>
+    :root {
+      --ink: #4d2e35;
+      --rose: #db7c93;
+      --deep-rose: #b94f70;
+      --cream: #fffaf5;
+      --leaf: #66876d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      background:
+        radial-gradient(circle at 15% 18%, rgba(255, 255, 255, .9) 0 3%, transparent 18%),
+        linear-gradient(135deg, #fbefea 0%, #f7dfe3 48%, #f3edf5 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .22;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
+    }
+
+    main {
+      position: relative;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 48px 20px;
+    }
+
+    .card {
+      position: relative;
+      width: min(920px, 92vw);
+      min-height: 620px;
+      display: grid;
+      grid-template-columns: 1fr 1.08fr;
+      align-items: center;
+      overflow: hidden;
+      border: 1px solid rgba(156, 91, 108, .16);
+      border-radius: 34px;
+      background: rgba(255, 250, 245, .78);
+      box-shadow: 0 24px 70px rgba(121, 75, 90, .16);
+      backdrop-filter: blur(8px);
+    }
+
+    .copy {
+      position: relative;
+      z-index: 3;
+      padding: 64px 20px 64px 68px;
+    }
+
+    .eyebrow {
+      margin: 0 0 18px;
+      color: #9a6471;
+      font: 700 11px/1.2 Arial, sans-serif;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 360px;
+      margin: 0;
+      font-size: clamp(46px, 6vw, 78px);
+      line-height: .96;
+      letter-spacing: -.055em;
+      font-weight: 400;
+    }
+
+    .message {
+      max-width: 330px;
+      min-height: 64px;
+      margin: 24px 0 32px;
+      color: #78555d;
+      font-size: 17px;
+      line-height: 1.65;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity .8s ease .55s, transform .8s ease .55s;
+    }
+
+    .revealed .message {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      font-family: Arial, sans-serif;
+    }
+
+    .reveal {
+      min-width: 158px;
+      height: 54px;
+      border-radius: 999px;
+      color: white;
+      background: var(--ink);
+      box-shadow: 0 12px 24px rgba(77, 46, 53, .16);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: .02em;
+      transition: transform .2s ease, background .2s ease;
+    }
+
+    .reveal:hover { background: #654149; transform: translateY(-2px); }
+    .reveal:active { transform: translateY(0) scale(.98); }
+
+    .share {
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(77, 46, 53, .14);
+      border-radius: 50%;
+      color: var(--ink);
+      background: rgba(255,255,255,.6);
+      transition: transform .2s ease, background .2s ease;
+    }
+
+    .share:hover { transform: translateY(-2px); background: white; }
+
+    .art {
+      position: relative;
+      align-self: stretch;
+      min-height: 620px;
+    }
+
+    .halo {
+      position: absolute;
+      width: 430px;
+      height: 430px;
+      top: 88px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: rgba(245, 198, 204, .5);
+      filter: blur(1px);
+    }
+
+    .flower-wrap {
+      position: absolute;
+      width: 360px;
+      height: 510px;
+      left: 50%;
+      bottom: 45px;
+      transform: translateX(-50%) translateY(70px) scale(.78);
+      opacity: 0;
+      transition: opacity .65s ease, transform 1.15s cubic-bezier(.16, 1, .3, 1);
+    }
+
+    .revealed .flower-wrap {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    .flower {
+      position: absolute;
+      left: 50%;
+      top: 18px;
+      width: 260px;
+      height: 260px;
+      transform: translateX(-50%) rotate(-2deg);
+      filter: drop-shadow(0 22px 15px rgba(147, 87, 106, .14));
+    }
+
+    .petal {
+      position: absolute;
+      width: 95px;
+      height: 138px;
+      left: 82px;
+      top: 4px;
+      border-radius: 52% 48% 48% 52%;
+      transform-origin: 50% 126px;
+      background: linear-gradient(145deg, #edb1c0 0%, #df8299 70%, #c95d7d 100%);
+      box-shadow: inset 8px 8px 18px rgba(255,255,255,.22);
+      opacity: 0;
+      transform: scale(.15) rotate(var(--r));
+      transition: transform .75s cubic-bezier(.34,1.56,.64,1), opacity .4s ease;
+    }
+
+    .revealed .petal { opacity: 1; transform: scale(1) rotate(var(--r)); }
+    .petal:nth-child(1) { --r: 0deg; transition-delay: .10s; }
+    .petal:nth-child(2) { --r: 45deg; transition-delay: .15s; }
+    .petal:nth-child(3) { --r: 90deg; transition-delay: .20s; }
+    .petal:nth-child(4) { --r: 135deg; transition-delay: .25s; }
+    .petal:nth-child(5) { --r: 180deg; transition-delay: .30s; }
+    .petal:nth-child(6) { --r: 225deg; transition-delay: .35s; }
+    .petal:nth-child(7) { --r: 270deg; transition-delay: .40s; }
+    .petal:nth-child(8) { --r: 315deg; transition-delay: .45s; }
+
+    .petal::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 18px;
+      width: 1px;
+      height: 75px;
+      background: rgba(255, 224, 230, .55);
+    }
+
+    .center {
+      position: absolute;
+      z-index: 5;
+      width: 78px;
+      height: 78px;
+      left: 91px;
+      top: 91px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 35% 30%, #ffe0a3 0 7%, transparent 8%),
+        radial-gradient(circle, #dba957 0 48%, #bc7d3d 49% 68%, #a96d35 69%);
+      box-shadow: inset -8px -8px 12px rgba(139, 84, 39, .18);
+      opacity: 0;
+      transform: scale(.2);
+      transition: opacity .35s ease .65s, transform .5s cubic-bezier(.34,1.56,.64,1) .65s;
+    }
+
+    .revealed .center { opacity: 1; transform: scale(1); }
+
+    .stem {
+      position: absolute;
+      z-index: -1;
+      width: 12px;
+      height: 300px;
+      left: 174px;
+      top: 235px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #55735a, #7d9a78 55%, #4e6d55);
+      transform: rotate(2deg);
+      transform-origin: top;
+    }
+
+    .leaf {
+      position: absolute;
+      z-index: 1;
+      width: 122px;
+      height: 58px;
+      border-radius: 100% 12% 100% 12%;
+      background: linear-gradient(135deg, #91aa86, #58765f);
+      box-shadow: inset 8px 8px 12px rgba(255,255,255,.12);
+    }
+
+    .leaf.left {
+      left: 63px;
+      top: 320px;
+      transform: rotate(28deg);
+    }
+
+    .leaf.right {
+      right: 56px;
+      top: 388px;
+      transform: scaleX(-1) rotate(24deg);
+    }
+
+    .sparkle {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f8dba2;
+      box-shadow: 0 0 16px #f8dba2;
+      opacity: 0;
+    }
+
+    .revealed .sparkle { animation: twinkle 1.8s ease-in-out var(--delay) infinite alternate; }
+    .s1 { left: 58px; top: 130px; --delay: 0s; }
+    .s2 { right: 54px; top: 210px; --delay: .6s; }
+    .s3 { left: 76px; top: 270px; --delay: 1s; }
+
+    @keyframes twinkle {
+      0%, 20% { opacity: 0; transform: scale(.4); }
+      100% { opacity: .9; transform: scale(1.2); }
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      z-index: 20;
+      transform: translate(-50%, 20px);
+      border-radius: 999px;
+      padding: 12px 18px;
+      color: white;
+      background: var(--ink);
+      font: 700 13px Arial, sans-serif;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s ease, transform .25s ease;
+    }
+
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 760px) {
+      main { align-items: start; padding: 16px 12px 28px; }
+      .card {
+        min-height: calc(100vh - 44px);
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+      }
+      .copy {
+        padding: 38px 28px 8px;
+        text-align: center;
+      }
+      h1 { max-width: none; font-size: clamp(43px, 14vw, 62px); }
+      .message { max-width: 390px; min-height: 52px; margin: 17px auto 20px; font-size: 15px; }
+      .actions { justify-content: center; }
+      .art { min-height: 390px; }
+      .halo { width: 330px; height: 330px; top: 22px; }
+      .flower-wrap { width: 300px; height: 390px; bottom: 5px; transform: translateX(-50%) translateY(40px) scale(.72); }
+      .revealed .flower-wrap { transform: translateX(-50%) translateY(0) scale(.78); }
+      .flower { top: 0; transform: translateX(-50%) scale(.78) rotate(-2deg); }
+      .stem { top: 188px; left: 144px; height: 220px; }
+      .leaf.left { left: 42px; top: 250px; }
+      .leaf.right { right: 38px; top: 295px; }
+      .s1 { top: 66px; }
+      .s2 { top: 130px; }
+      .s3 { top: 220px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="card" id="card" aria-label="A romantic flower reveal">
+      <div class="copy">
+        <p class="eyebrow">For someone lovely</p>
+        <h1>A little bloom<br />for you.</h1>
+        <p class="message">You make ordinary moments feel like<br />my favorite kind of magic.</p>
+        <div class="actions">
+          <button class="reveal" id="reveal" type="button">Open my flower</button>
+          <button class="share" id="share" type="button" aria-label="Share this">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7h14v-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="art" aria-hidden="true">
+        <div class="halo"></div>
+        <div class="sparkle s1"></div>
+        <div class="sparkle s2"></div>
+        <div class="sparkle s3"></div>
+        <div class="flower-wrap">
+          <div class="flower">
+            <div class="petal"></div><div class="petal"></div>
+            <div class="petal"></div><div class="petal"></div>
+            <div class="petal"></div><div class="petal"></div>
+            <div class="petal"></div><div class="petal"></div>
+            <div class="center"></div>
+          </div>
+          <div class="stem"></div>
+          <div class="leaf left"></div>
+          <div class="leaf right"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status">Link copied</div>
+
+  <script>
+    const card = document.getElementById("card");
+    const revealButton = document.getElementById("reveal");
+    const shareButton = document.getElementById("share");
+    const toast = document.getElementById("toast");
+    let revealed = false;
+
+    revealButton.addEventListener("click", () => {
+      revealed = !revealed;
+      card.classList.toggle("revealed", revealed);
+      revealButton.textContent = revealed ? "Close the flower" : "Open my flower";
+    });
+
+    shareButton.addEventListener("click", async () => {
+      const shareData = {
+        title: "A little flower for you",
+        text: "You make ordinary moments feel magical.",
+        url: window.location.href
+      };
+
+      try {
+        if (navigator.share) {
+          await navigator.share(shareData);
+        } else {
+          await navigator.clipboard.writeText(window.location.href);
+          toast.classList.add("show");
+          setTimeout(() => toast.classList.remove("show"), 1800);
+        }
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          toast.textContent = "Could not share";
+          toast.classList.add("show");
+          setTimeout(() => toast.classList.remove("show"), 1800);
+        }
+      }
+    });
+  </script>
+</body>
+</html>
